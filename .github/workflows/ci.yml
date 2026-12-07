@@ -1,0 +1,49 @@
+name: CI
+
+# Build and type-check gate for pull requests into master, and for pushes to master.
+# Uses no secrets, so Dependabot and fork PRs can run it.
+#
+# Not included, on purpose:
+# - Tests. package.json has no test script, and no test runner (Vitest, Jest, etc.) is configured.
+# - Lint. There is no ESLint config and no lint script. Type-checking is enforced instead.
+# - Native iOS/Android builds. Those need platform SDKs and are outside this web gate.
+# - copilot-setup-steps.yml is unchanged. It only installs dependencies when that file changes.
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: CI Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          # Capacitor CLI requires Node >= 22. Vite 8 requires ^20.19.0 or >=22.12.0.
+          # The current 22 line satisfies both. Same major the Copilot setup workflow uses.
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
