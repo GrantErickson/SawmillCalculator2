@@ -65,6 +65,7 @@
   "overrides": {
     "tar": "8.1.2",
     "@grpc/grpc-js": "1.14.7",
+    "plist": "5.2.2",
     "@capawesome/capver": {
       "minimatch": "3.1.5",
       "systeminformation": "5.33.23",
